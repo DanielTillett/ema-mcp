@@ -92,7 +92,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               description: 'Maximum number of results to return (default: 100 for medicines, 50 for other methods)',
               examples: [10, 50, 100]
             },
-            // Parameter for get_medicine_by_name
+            ema_product_number: {
+              type: 'string',
+              description: 'Restrict a medicine name lookup to this EMA product number'
+            },
             name: {
               type: 'string',
               description: 'For get_medicine_by_name: Medicine trade name to search (e.g., "Ozempic", "Wegovy", "Humira")',
@@ -155,7 +158,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           throw new Error('name parameter is required for get_medicine_by_name');
         }
 
-        const results = await getMedicineByName(name);
+        const results = await getMedicineByName(name, params.ema_product_number);
         return {
           content: [
             {

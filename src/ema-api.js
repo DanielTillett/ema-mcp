@@ -141,7 +141,8 @@ async function searchMedicines(params = {}) {
   if (params.active_substance) {
     const searchTerm = params.active_substance.toLowerCase();
     results = results.filter(m =>
-      m.active_substance && m.active_substance.toLowerCase().includes(searchTerm)
+      [m.active_substance, m.international_non_proprietary_name_common_name]
+        .some(name => typeof name === 'string' && name.toLowerCase().includes(searchTerm))
     );
   }
 
@@ -178,10 +179,12 @@ async function searchMedicines(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Medicines Database',
     source_url: url,
@@ -194,7 +197,7 @@ async function searchMedicines(params = {}) {
  * @param {string} name - Medicine name to search
  * @returns {Promise<Object>} Medicine data or null
  */
-async function getMedicineByName(name) {
+async function getMedicineByName(name, productNumber) {
   // Validate input
   if (!name || typeof name !== 'string' || name.trim().length === 0) {
     throw new Error('name parameter is required and must be a non-empty string');
@@ -204,9 +207,22 @@ async function getMedicineByName(name) {
   const allMedicines = await makeEmaRequest(url);
 
   const searchTerm = name.trim().toLowerCase();
-  const medicine = allMedicines.find(m =>
-    m.name_of_medicine && m.name_of_medicine.toLowerCase().includes(searchTerm)
+  const candidates = allMedicines.filter(m =>
+    m.name_of_medicine?.toLowerCase().includes(searchTerm) &&
+    (!productNumber || m.ema_product_number === productNumber)
   );
+  const exact = candidates.filter(m => m.name_of_medicine.trim().toLowerCase() === searchTerm);
+  const matches = exact.length ? exact : candidates;
+  if (matches.length > 1) {
+    return {
+      found: false,
+      ambiguous: true,
+      alternatives: matches.map(({ name_of_medicine, ema_product_number, medicine_status }) =>
+        ({ name_of_medicine, ema_product_number, medicine_status })),
+      source_url: url
+    };
+  }
+  const [medicine] = matches;
 
   if (!medicine) {
     return {
@@ -283,10 +299,12 @@ async function getOrphanDesignations(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Orphan Designations',
     source_url: url,
@@ -350,10 +368,12 @@ async function getSupplyShortages(params = {}) {
 
   // Apply limit
   const limit = params.limit || 50;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Medicine Supply Shortages',
     source_url: url,
@@ -423,10 +443,12 @@ async function getReferrals(params = {}) {
 
   // Apply limit
   const limit = params.limit || 50;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Referrals',
     source_url: url,
@@ -460,10 +482,12 @@ async function getPostAuthProcedures(params = {}) {
 
   // Apply limit
   const limit = params.limit || 50;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Post-Authorization Procedures',
     source_url: url,
@@ -524,10 +548,12 @@ async function getDhpcs(params = {}) {
 
   // Apply limit
   const limit = params.limit || 50;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Direct Healthcare Professional Communications',
     source_url: url,
@@ -569,10 +595,12 @@ async function getPsusas(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Periodic Safety Update Reports',
     source_url: url,
@@ -634,10 +662,12 @@ async function getPips(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Paediatric Investigation Plans',
     source_url: url,
@@ -683,10 +713,12 @@ async function getHerbalMedicines(params = {}) {
 
   // Apply limit
   const limit = params.limit || 50;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Herbal Medicines (placeholder - no JSON endpoint available)',
     source_url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
@@ -717,7 +749,8 @@ async function getArticle58Medicines(params = {}) {
   if (params.active_substance) {
     const searchTerm = params.active_substance.toLowerCase();
     results = results.filter(m =>
-      m.active_substance && m.active_substance.toLowerCase().includes(searchTerm)
+      [m.active_substance, m.international_non_proprietary_name_common_name]
+        .some(name => typeof name === 'string' && name.toLowerCase().includes(searchTerm))
     );
   }
 
@@ -731,10 +764,12 @@ async function getArticle58Medicines(params = {}) {
 
   // Apply limit
   const limit = params.limit || 50;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Medicines for Use Outside EU - Article 58 (placeholder - no JSON endpoint available)',
     source_url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
@@ -784,10 +819,12 @@ async function searchEparDocuments(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA EPAR Documents',
     source_url: url,
@@ -838,10 +875,12 @@ async function searchAllDocuments(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA All Documents',
     source_url: url,
@@ -884,10 +923,12 @@ async function searchNonEparDocuments(params = {}) {
 
   // Apply limit
   const limit = params.limit || 100;
+  const total = results.length;
   results = results.slice(0, limit);
 
   return {
-    total_count: results.length,
+    total_count: total,
+    returned_count: results.length,
     results: results,
     source: 'EMA Non-EPAR Documents',
     source_url: url,
