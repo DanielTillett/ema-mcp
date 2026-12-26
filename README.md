@@ -258,7 +258,7 @@ Get herbal medicine assessments.
 }
 ```
 
-**Note**: EMA does not currently publish herbal medicine data as a JSON endpoint. This method returns empty results until a valid endpoint is identified.
+Data comes from the [EMA workbook](https://www.ema.europa.eu/en/medicines/download-medicine-data).
 
 ---
 
@@ -279,7 +279,7 @@ Get medicines for use outside EU (Article 58) - positive scientific opinions for
 }
 ```
 
-**Note**: EMA does not currently publish Article 58 data as a JSON endpoint. This method returns empty results until a valid endpoint is identified.
+Data comes from the [EMA workbook](https://www.ema.europa.eu/en/medicines/download-medicine-data).
 
 ---
 
@@ -365,7 +365,7 @@ All methods return a consistent format:
 
 ## Data Sources
 
-The server accesses 14 EMA JSON endpoints organized into 4 categories:
+The server accesses 12 EMA JSON endpoints and two Excel reports organized into 4 categories:
 
 ### Medicines Data (6 endpoints)
 1. **Medicines Database**: `medicines-output-medicines_json-report_en.json` (2,641+ medicines)
@@ -373,7 +373,7 @@ The server accesses 14 EMA JSON endpoints organized into 4 categories:
 3. **Supply Shortages**: `shortages-output-json-report_en.json`
 4. **Referrals**: `referrals-output-json-report_en.json`
 5. **Post-Authorization**: `medicines-output-post_authorisation_json-report_en.json`
-6. **Herbal Medicines**: (placeholder - no JSON endpoint available)
+6. **Herbal Medicines**: EMA Excel report
 
 ### Safety Data (2 endpoints)
 7. **DHPCs**: `dhpc-output-json-report_en.json` (160+ records)
@@ -388,7 +388,7 @@ The server accesses 14 EMA JSON endpoints organized into 4 categories:
 12. **Non-EPAR Documents**: `documents-output-non_epar_documents_json-report_en.json`
 
 ### Specialized (1 endpoint)
-13. **Article 58**: (placeholder - no JSON endpoint available)
+13. **Article 58**: EMA Excel report
 
 **Update Schedule**: Twice daily (06:00 and 18:00 CET)
 **Document Format**: Document endpoints return `{data: [...]}` format, others return `[...]` array format

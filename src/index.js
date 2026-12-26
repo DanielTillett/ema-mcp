@@ -52,6 +52,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               examples: ['search_medicines', 'get_dhpcs', 'search_epar_documents']
             },
             // Parameters for search_medicines
+            substance: {
+              type: 'string',
+              description: 'For get_herbal_medicines: Latin, common or botanical name'
+            },
             active_substance: {
               type: 'string',
               description: 'For search_medicines, get_supply_shortages: Active substance name (e.g., "semaglutide", "adalimumab")',

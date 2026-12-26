@@ -675,10 +675,36 @@ async function getPips(params = {}) {
   };
 }
 
+// These two EMA reports are published as workbooks with a variable preamble.
+async function readReport(report, required) {
+  const { Workbook } = require('exceljs');
+  const url = generateEmaUrl(`medicines-output-${report}-report_en.xlsx`);
+  const response = await axios.get(url, {
+    responseType: 'arraybuffer', timeout: 30000, maxContentLength: 10 * 1024 * 1024
+  });
+  const workbook = new Workbook();
+  await workbook.xlsx.load(response.data);
+  let columns;
+  const rows = [];
+  workbook.worksheets[0]?.eachRow(row => {
+    if (!columns) {
+      const keys = row.values.map(value => String(value).trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_').replace(/_$/, ''));
+      if (required.every(key => keys.includes(key))) columns = keys;
+      return;
+    }
+    const record = {};
+    columns.forEach((key, index) => {
+      if (key) record[key] = row.getCell(index).text.trim();
+    });
+    if (record[required[0]]) rows.push(record);
+  });
+  if (!rows.length) throw new Error(`Invalid or empty EMA ${report} workbook`);
+  return rows;
+}
+
 /**
  * Get Herbal Medicines assessments
- * NOTE: EMA does not currently publish herbal medicine data as a JSON endpoint.
- * This method is a placeholder and returns empty results until a valid endpoint is identified.
  * @param {Object} params - Filter parameters
  * @returns {Promise<Object>} Herbal medicine data
  */
@@ -688,22 +714,20 @@ async function getHerbalMedicines(params = {}) {
     throw new Error('limit must be a number between 1 and 10000');
   }
 
-  // TODO: Find valid EMA herbal medicines JSON endpoint
-  // Returning empty dataset for now
-  const allHerbal = [];
+  const rows = await readReport('herbal_medicines', ['latin_name', 'botanical_name', 'therapeutic_area']);
+  let results = rows.map(row => ({ ...row, herbal_substance: row.latin_name }));
 
-  let results = allHerbal;
-
-  // Filter by herbal substance (if field exists)
+  // Filter by herbal substance
   if (params.substance) {
     const searchTerm = params.substance.toLowerCase();
     results = results.filter(h =>
       (h.herbal_substance && h.herbal_substance.toLowerCase().includes(searchTerm)) ||
+      (h.english_common_name && h.english_common_name.toLowerCase().includes(searchTerm)) ||
       (h.botanical_name && h.botanical_name.toLowerCase().includes(searchTerm))
     );
   }
 
-  // Filter by therapeutic area (if field exists)
+  // Filter by therapeutic area
   if (params.therapeutic_area) {
     const searchTerm = params.therapeutic_area.toLowerCase();
     results = results.filter(h =>
@@ -720,7 +744,7 @@ async function getHerbalMedicines(params = {}) {
     total_count: total,
     returned_count: results.length,
     results: results,
-    source: 'EMA Herbal Medicines (placeholder - no JSON endpoint available)',
+    source: 'EMA Herbal Medicines',
     source_url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
     last_updated: new Date().toISOString()
   };
@@ -728,8 +752,6 @@ async function getHerbalMedicines(params = {}) {
 
 /**
  * Get Medicines for Use Outside EU (Article 58)
- * NOTE: EMA does not currently publish Article 58 data as a JSON endpoint.
- * This method is a placeholder and returns empty results until a valid endpoint is identified.
  * @param {Object} params - Filter parameters
  * @returns {Promise<Object>} Article 58 medicine data
  */
@@ -739,13 +761,14 @@ async function getArticle58Medicines(params = {}) {
     throw new Error('limit must be a number between 1 and 10000');
   }
 
-  // TODO: Find valid EMA Article 58 JSON endpoint
-  // Returning empty dataset for now
-  const allArticle58 = [];
+  const rows = await readReport('opinions_outside_eu', ['name_of_medicine', 'active_substance']);
+  let results = rows.map(row => ({
+    ...row,
+    medicine_name: row.name_of_medicine,
+    international_non_proprietary_name_common_name: row.international_non_proprietary_name_inn_common_name
+  }));
 
-  let results = allArticle58;
-
-  // Filter by active substance (if field exists)
+  // Filter by active substance
   if (params.active_substance) {
     const searchTerm = params.active_substance.toLowerCase();
     results = results.filter(m =>
@@ -754,7 +777,7 @@ async function getArticle58Medicines(params = {}) {
     );
   }
 
-  // Filter by medicine name (if field exists)
+  // Filter by medicine name
   if (params.medicine_name) {
     const searchTerm = params.medicine_name.toLowerCase();
     results = results.filter(m =>
@@ -771,7 +794,7 @@ async function getArticle58Medicines(params = {}) {
     total_count: total,
     returned_count: results.length,
     results: results,
-    source: 'EMA Medicines for Use Outside EU - Article 58 (placeholder - no JSON endpoint available)',
+    source: 'EMA Medicines for Use Outside EU - Article 58',
     source_url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
     last_updated: new Date().toISOString()
   };

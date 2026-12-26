@@ -12,6 +12,7 @@
     "LICENSE"
   ],
   "scripts": {
+    "test": "npm run build && node --test test/*.test.js",
     "start": "node build/index.js",
     "build": "mkdir -p build && cp -r src/* build/",
     "clean": "rm -rf build"
@@ -41,7 +42,8 @@
   "homepage": "https://github.com/openpharma-org/ema-mcp-server",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "axios": "^1.23.0"
+    "axios": "^1.23.0",
+    "exceljs": "^4.4.0"
   },
   "engines": {
     "node": ">=26.0.0"
