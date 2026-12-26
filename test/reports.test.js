@@ -22,6 +22,8 @@ test('filters herbal names and counts before limiting', async t => {
     ['First', 'Example', 'A', 'One'], ['Second', 'Two', 'B', 'Example'],
   ]);
   const result = await getHerbalMedicines({ substance: 'example', limit: 1 });
+  assert.ok(Number.isFinite(Date.parse(result.retrieved_at)));
+  assert.equal(Object.hasOwn(result, 'last_updated'), false);
   assert.equal(result.total_count, 2);
   assert.equal(result.returned_count, 1);
   assert.equal(result.results[0].herbal_substance, 'First');

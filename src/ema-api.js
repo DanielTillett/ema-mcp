@@ -188,7 +188,7 @@ async function searchMedicines(params = {}) {
     results: results,
     source: 'EMA Medicines Database',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -238,7 +238,7 @@ async function getMedicineByName(name, productNumber) {
     medicine: medicine,
     source: 'EMA Medicines Database',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -308,7 +308,7 @@ async function getOrphanDesignations(params = {}) {
     results: results,
     source: 'EMA Orphan Designations',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -377,7 +377,7 @@ async function getSupplyShortages(params = {}) {
     results: results,
     source: 'EMA Medicine Supply Shortages',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -452,7 +452,7 @@ async function getReferrals(params = {}) {
     results: results,
     source: 'EMA Referrals',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -491,7 +491,7 @@ async function getPostAuthProcedures(params = {}) {
     results: results,
     source: 'EMA Post-Authorization Procedures',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -557,7 +557,7 @@ async function getDhpcs(params = {}) {
     results: results,
     source: 'EMA Direct Healthcare Professional Communications',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -604,7 +604,7 @@ async function getPsusas(params = {}) {
     results: results,
     source: 'EMA Periodic Safety Update Reports',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -671,7 +671,7 @@ async function getPips(params = {}) {
     results: results,
     source: 'EMA Paediatric Investigation Plans',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -746,7 +746,7 @@ async function getHerbalMedicines(params = {}) {
     results: results,
     source: 'EMA Herbal Medicines',
     source_url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -796,7 +796,7 @@ async function getArticle58Medicines(params = {}) {
     results: results,
     source: 'EMA Medicines for Use Outside EU - Article 58',
     source_url: 'https://www.ema.europa.eu/en/medicines/download-medicine-data',
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -851,7 +851,7 @@ async function searchEparDocuments(params = {}) {
     results: results,
     source: 'EMA EPAR Documents',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -907,7 +907,7 @@ async function searchAllDocuments(params = {}) {
     results: results,
     source: 'EMA All Documents',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 
@@ -955,7 +955,7 @@ async function searchNonEparDocuments(params = {}) {
     results: results,
     source: 'EMA Non-EPAR Documents',
     source_url: url,
-    last_updated: new Date().toISOString()
+    retrieved_at: new Date().toISOString()
   };
 }
 

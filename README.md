@@ -44,6 +44,8 @@ Select `ema_info` in your MCP client. Pass this JSON as the tool arguments.
 
 Set `EMA_MCP_SERVER_PATH` in BioClaw’s `.env` to the absolute path of this checkout. Run `npm run test:drug-regulatory` from BioClaw to check the [whole suite](https://github.com/DanielTillett/bioclaw/blob/main/docs/servers.md). Prepare the other servers in the suite first.
 
+`retrieved_at` is the retrieval time. It replaces the old `last_updated` field, which did not identify the source publication date.
+
 ## Operation reference
 
 The server exposes 1 tool and 14 operations.
@@ -405,7 +407,7 @@ All methods return a consistent format:
   "results": [],
   "source": "EMA Medicines Database",
   "source_url": "https://www.ema.europa.eu/...",
-  "last_updated": "2025-12-11T10:30:00.000Z"
+  "retrieved_at": "2025-12-11T10:30:00.000Z"
 }
 ```
 
