@@ -1,33 +1,79 @@
-# Unofficial EMA MCP Server
+# Unofficial EMA MCP server
 
-A Model Context Protocol (MCP) server providing access to the European Medicines Agency (EMA) public JSON API for regulatory intelligence and pharmaceutical research.
+Search European Medicines Agency records for medicines, shortages, referrals and regulatory decisions.
 
-## Overview
+The herbal and Article 58 methods read EMA workbooks. An unreadable report raises an error. A valid search with no matches returns an empty list.
 
-This MCP server complements FDA data sources by providing comprehensive access to EU drug approvals, EPARs (European Public Assessment Reports), orphan designations, supply shortages, safety reviews, and regulatory procedures. Together with FDA coverage, this provides ~70% global pharmaceutical market regulatory intelligence.
+## Connect a client
 
-**Key Features**:
-- Single unified `ema_info` tool with method parameter (MCP best practice)
-- 14 comprehensive methods covering medicines, safety, documents, and pediatrics
-- 2,641+ EU-approved medicines with 39 fields each
-- Real-time orphan designations, supply shortages, and safety data
-- Document search (EPAR, all EMA documents, non-EPAR documents)
+Use Node.js 26 or later. Run these commands in the repository directory.
 
-## Usage
+```sh
+npm ci
+npm test
+```
+
+Replace `/absolute/path/to` with the directory that contains your checkout. Add this entry to your client’s Model Context Protocol (MCP) configuration. The client starts the server over standard input and output.
 
 ```json
 {
   "mcpServers": {
-    "ema-mcp-server": {
+    "ema": {
       "command": "node",
-      "args": ["/path/to/ema-mcp-server/build/index.js"],
-      "env": {}
+      "args": [
+        "/absolute/path/to/ema-mcp/build/index.js"
+      ]
     }
   }
 }
 ```
 
-## API Reference
+## Try a request
+
+Select `ema_info` in your MCP client. Pass this JSON as the tool arguments.
+
+```json
+{
+  "method": "search_medicines",
+  "active_substance": "metformin",
+  "limit": 1
+}
+```
+
+## Use with BioClaw
+
+Set `EMA_MCP_SERVER_PATH` in BioClaw’s `.env` to the absolute path of this checkout. Run `npm run test:drug-regulatory` from BioClaw to check the [whole suite](https://github.com/DanielTillett/bioclaw/blob/main/docs/servers.md). Prepare the other servers in the suite first.
+
+## Operation reference
+
+The server exposes 1 tool and 14 operations.
+
+### `ema_info`
+
+Pass one of these values in `method`. Use `tools/list` to check the input schema. Each row shows the other fields in one example request. A dash means the example used only `method`.
+
+| Method | Example fields |
+| --- | --- |
+| `search_medicines` | `active_substance`, `limit` |
+| `get_medicine_by_name` | `name` |
+| `get_orphan_designations` | `limit` |
+| `get_supply_shortages` | `limit` |
+| `get_referrals` | `limit` |
+| `get_post_auth_procedures` | `limit` |
+| `get_dhpcs` | `limit` |
+| `get_psusas` | `limit` |
+| `get_pips` | `limit` |
+| `get_herbal_medicines` | `limit` |
+| `get_article58_medicines` | `limit` |
+| `search_epar_documents` | `medicine_name`, `limit` |
+| `search_all_documents` | `medicine_name`, `limit` |
+| `search_non_epar_documents` | `medicine_name`, `limit` |
+
+## Report formats
+
+The server reads the [herbal and Article 58 reports](https://www.ema.europa.eu/en/medicines/download-medicine-data) as Excel workbooks. Search herbal names with `substance` and Article 58 products with `medicine_name` or `active_substance`. Compare `returned_count` with `total_count` to check whether the limit excluded records.
+
+## API reference
 
 ### Methods
 
@@ -349,21 +395,21 @@ Search non-EPAR documents (guidelines, procedures, etc.).
 
 ---
 
-## Response Format
+## Response format
 
 All methods return a consistent format:
 
 ```json
 {
-  "total_count": 3,
-  "results": [...],
+  "total_count": 0,
+  "results": [],
   "source": "EMA Medicines Database",
   "source_url": "https://www.ema.europa.eu/...",
   "last_updated": "2025-12-11T10:30:00.000Z"
 }
 ```
 
-## Data Sources
+## Data sources
 
 The server accesses 12 EMA JSON endpoints and two Excel reports organized into 4 categories:
 
