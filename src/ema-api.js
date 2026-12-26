@@ -90,34 +90,6 @@ async function makeEmaDocumentRequest(url) {
 }
 
 /**
- * Parse EMA date format (DD Month YYYY) to ISO format (YYYY-MM-DD)
- * @param {string} emaDate - Date in EMA format
- * @returns {string|null} ISO formatted date or null
- */
-function parseEmaDate(emaDate) {
-  if (!emaDate) return null;
-
-  try {
-    const months = {
-      'January': '01', 'February': '02', 'March': '03', 'April': '04',
-      'May': '05', 'June': '06', 'July': '07', 'August': '08',
-      'September': '09', 'October': '10', 'November': '11', 'December': '12'
-    };
-
-    const parts = emaDate.trim().split(' ');
-    if (parts.length !== 3) return null;
-
-    const day = parts[0].padStart(2, '0');
-    const month = months[parts[1]];
-    const year = parts[2];
-
-    return month ? `${year}-${month}-${day}` : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * Search medicines in EMA database
  * @param {Object} params - Search parameters
  * @returns {Promise<Object>} Search results with medicines data
@@ -973,6 +945,5 @@ module.exports = {
   getArticle58Medicines,
   searchEparDocuments,
   searchAllDocuments,
-  searchNonEparDocuments,
-  parseEmaDate
+  searchNonEparDocuments
 };
