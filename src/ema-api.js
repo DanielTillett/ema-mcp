@@ -1,6 +1,42 @@
+const { callSignal } = require('./call-scope.js');
 const axios = require('axios');
+const { setTimeout: wait } = require('node:timers/promises');
 
 const EMA_BASE_URL = 'https://www.ema.europa.eu/en/documents/report';
+
+// All JSON reports and workbooks share the provider's rate limit.
+let nextStart = 0;
+let pausedUntil = 0;
+
+function retryDelay(header) {
+  const value = String(header ?? '').trim();
+  if (/^\d+$/.test(value)) return Number(value) * 1000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - Date.now()) : 2000;
+}
+
+async function downloadReport(url, options) {
+  const signal = callSignal(AbortSignal.timeout(105000));
+  for (let attempt = 0; ; attempt++) {
+    // Recheck after waiting in case another caller extended the pause.
+    while (Date.now() < Math.max(nextStart, pausedUntil)) {
+      const delay = Math.max(nextStart, pausedUntil) - Date.now();
+      if (delay > 30000) {
+        throw new Error(`EMA HTTP 429. Retry in ${Math.ceil(delay / 1000)} seconds.`);
+      }
+      await wait(delay, undefined, { signal });
+    }
+    nextStart = Date.now() + 1000;
+    try {
+      return await axios.get(url, { ...options, signal });
+    } catch (error) {
+      if (error.response?.status !== 429) throw error;
+      const delay = retryDelay(error.response.headers?.['retry-after']);
+      pausedUntil = Math.max(pausedUntil, Date.now() + delay);
+      if (attempt > 0 || delay > 30000) throw error;
+    }
+  }
+}
 
 /**
  * Generate EMA API URL for different JSON endpoints
@@ -18,7 +54,7 @@ function generateEmaUrl(endpoint) {
  */
 async function makeEmaRequest(url) {
   try {
-    const response = await axios.get(url, {
+    const response = await downloadReport(url, {
       timeout: 30000,
       headers: {
         'User-Agent': 'EMA-MCP-Server/0.0.1',
@@ -60,7 +96,7 @@ async function makeEmaRequest(url) {
  */
 async function makeEmaDocumentRequest(url) {
   try {
-    const response = await axios.get(url, {
+    const response = await downloadReport(url, {
       timeout: 30000,
       headers: {
         'User-Agent': 'EMA-MCP-Server/0.0.1',
@@ -651,7 +687,7 @@ async function getPips(params = {}) {
 async function readReport(report, required) {
   const { Workbook } = require('exceljs');
   const url = generateEmaUrl(`medicines-output-${report}-report_en.xlsx`);
-  const response = await axios.get(url, {
+  const response = await downloadReport(url, {
     responseType: 'arraybuffer', timeout: 30000, maxContentLength: 10 * 1024 * 1024
   });
   const workbook = new Workbook();

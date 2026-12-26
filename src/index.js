@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const { calls } = require('./call-scope.js');
 
 const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
@@ -133,7 +134,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 });
 
 // Handle tool calls
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
+server.setRequestHandler(CallToolRequestSchema, async (request, extra) => calls.run(extra.signal, async () => {
   const { name, arguments: args } = request.params;
 
   if (name !== 'ema_info') {
@@ -334,7 +335,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       isError: true
     };
   }
-});
+}));
 
 // Start the server
 async function main() {

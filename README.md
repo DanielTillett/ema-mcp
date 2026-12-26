@@ -4,6 +4,8 @@ Search European Medicines Agency records for medicines, shortages, referrals and
 
 The herbal and Article 58 methods read EMA workbooks. An unreadable report raises an error. A valid search with no matches returns an empty list.
 
+The server spaces report requests at least one second apart. After HTTP 429 it retries once, following `Retry-After` or waiting two seconds if no valid delay is supplied. A delay longer than 30 seconds stops the retry. The server observes the remaining pause across reports. Allow 120 seconds per tool call.
+
 ## Connect a client
 
 Use Node.js 26 or later. Run these commands in the repository directory.
